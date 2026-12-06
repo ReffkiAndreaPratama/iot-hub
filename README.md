@@ -72,5 +72,7 @@ Invoke-RestMethod http://192.168.1.36:8745/api/sensors/suhu-ruang -Method Post -
 - Validasi: state salah dan JSON rusak ditolak 400.
 - UI: kartu sensor/perangkat, sparkline, form data uji - tanpa error console.
 
-Selama tes ditemukan dan diperbaiki satu bug: penyimpanan memakai `Add-Member` pada
-Hashtable sehingga data tidak tersimpan - sekarang memakai akses key langsung.
+Selama tes ditemukan dan diperbaiki beberapa bug:
+- Penyimpanan memakai `Add-Member` pada Hashtable sehingga data tidak tersimpan.
+- POST JSON dari halaman lain (Family Board) diblokir CORS preflight - ditambahkan penanganan `OPTIONS`.
+- State relay baru tersimpan setelah menunggu URL perangkat - sekarang disimpan lebih dulu.

@@ -32,7 +32,7 @@ function Invoke-DeviceUrl {
     param([string]$Url)
     if (-not $Url) { return @{ ok = $true; message = 'tanpa URL' } }
     try {
-        $resp = Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 8
+        $resp = Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 4
         return @{ ok = $true; message = "HTTP $([int]$resp.StatusCode)" }
     } catch {
         return @{ ok = $false; message = $_.Exception.Message }
@@ -99,6 +99,16 @@ function Invoke-HubRoute {
     $path = $Request.Path
 
     try {
+        # CORS preflight (mis. Family Board di port lain menembak API hub)
+        if ($method -eq 'OPTIONS') {
+            Send-HttpResponse -Stream $Stream -StatusCode 204 -ContentType $null -Body ([byte[]]@()) -ExtraHeaders @{
+                'Access-Control-Allow-Methods' = 'GET, POST, PUT, DELETE, OPTIONS'
+                'Access-Control-Allow-Headers' = 'Content-Type, X-Deck-Pin'
+                'Access-Control-Max-Age'       = '600'
+            }
+            return
+        }
+
         if ($path -eq '/api/info') {
             Send-JsonResponse -Stream $Stream -Data @{
                 ip = Get-LanIpAddress; port = $Port; hostname = $env:COMPUTERNAME; version = '1.0.0'
@@ -151,6 +161,10 @@ function Invoke-HubRoute {
             if ($state -eq 'toggle') { if ($current -eq 'on') { $state = 'off' } else { $state = 'on' } }
             $on = ($state -eq 'on')
 
+            # Simpan state DULU supaya poll UI langsung melihat perubahan,
+            # lalu coba hubungi URL perangkat.
+            $entry = Set-DeviceState -Id $id -On $on
+
             $urlResult = @{ ok = $true; message = 'tanpa URL' }
             if ($HubConfig.devices -and $HubConfig.devices.PSObject.Properties[$id]) {
                 $meta = $HubConfig.devices.$id
@@ -159,7 +173,6 @@ function Invoke-HubRoute {
                 $urlResult = Invoke-DeviceUrl -Url $url
             }
 
-            $entry = Set-DeviceState -Id $id -On $on
             Send-JsonResponse -Stream $Stream -Data @{
                 ok = $true; id = $id; state = $entry.state; device = $urlResult
             }
