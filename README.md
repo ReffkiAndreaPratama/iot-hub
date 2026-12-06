@@ -101,6 +101,10 @@ http.addHeader("Content-Type", "application/json");
 http.POST("{\"temp\": 29.5, \"hum\": 61}");
 ```
 
+A complete example (WiFi + HTTPClient, no extra libraries) lives in
+[`examples/esp32-sensor`](examples/esp32-sensor/) - it posts light and motion
+readings and includes a matching automation rule.
+
 ### From PowerShell
 
 ```powershell

@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project uses [Semantic Versioning](https://semver.org/). The version
 matches the `version` field returned by `GET /api/info`.
 
+## 1.2.0 - 2026-12-06
+
+### Added
+
+- Complete ESP32 example (`examples/esp32-sensor`): WiFi + HTTPClient only,
+  posts light and motion readings every 10 s, with wiring table, `hub.json`
+  sensor metadata and a matching automation rule.
+- README links the example from the API section (EN + ID).
+
 ## 1.1.0 - 2026-12-06
 
 First public release.
