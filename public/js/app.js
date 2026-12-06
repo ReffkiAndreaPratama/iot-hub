@@ -178,6 +178,7 @@
       renderSensors(data.sensors || []);
       renderDevices(data.devices || []);
       state.firstLoad = false;
+      loadRules();
     } catch (err) {
       setConnection(false);
       if (state.firstLoad) {
@@ -187,6 +188,84 @@
       }
     }
   }
+
+  // ---------------- aturan otomasi ----------------
+  async function loadRules() {
+    const target = $('#ruleCards');
+    try {
+      const data = await api('/api/rules');
+      const rules = data.rules || [];
+      if (!rules.length) {
+        target.innerHTML = '<p class="empty">Belum ada aturan. Tambahkan lewat form di bawah.</p>';
+        return;
+      }
+      target.innerHTML = rules.map((r) => `
+        <div class="rule-card">
+          <div class="rule-top">
+            <span class="rule-name">${esc(r.name || r.id)}</span>
+            <button class="switch small ${r.enabled ? 'on' : ''}" data-rule-toggle="${esc(r.id)}" data-enabled="${r.enabled}" aria-label="Aktif/matikan aturan ${esc(r.name || r.id)}" aria-pressed="${r.enabled}"><span class="knob"></span></button>
+          </div>
+          <div class="rule-cond">
+            <b>${esc(r.sensor)}</b>.${esc(r.field || 'value')} <b>${esc(r.op)}</b> <b>${esc(r.value)}</b>
+            → <b>${esc(r.device)}</b> ${esc(r.state)}
+          </div>
+          <div class="rule-actions">
+            <span class="rule-meta">cooldown ${esc(r.cooldownSec || 0)} dtk · terakhir: ${esc(r.lastFired || '-')}</span>
+            <button class="mini-del" data-rule-del="${esc(r.id)}">Hapus</button>
+          </div>
+        </div>`).join('');
+
+      target.querySelectorAll('[data-rule-toggle]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const enabled = btn.dataset.enabled !== 'true';
+          btn.disabled = true;
+          try {
+            await api('/api/rules/toggle', 'POST', { id: btn.dataset.ruleToggle, enabled });
+            loadRules();
+          } catch (err) {
+            toast('Gagal: ' + err.message, true);
+            btn.disabled = false;
+          }
+        });
+      });
+      target.querySelectorAll('[data-rule-del]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Hapus aturan ini?')) return;
+          try {
+            await api('/api/rules?id=' + encodeURIComponent(btn.dataset.ruleDel), 'DELETE');
+            toast('Aturan dihapus');
+            loadRules();
+          } catch (err) {
+            toast('Gagal: ' + err.message, true);
+          }
+        });
+      });
+    } catch (err) {
+      target.innerHTML = '<p class="empty">Gagal memuat aturan.</p>';
+    }
+  }
+
+  $('#addRuleBtn').addEventListener('click', async () => {
+    const payload = {
+      name: $('#ruleName').value.trim(),
+      sensor: $('#ruleSensor').value.trim(),
+      field: $('#ruleField').value.trim(),
+      op: $('#ruleOp').value,
+      value: Number($('#ruleValue').value || 0),
+      device: $('#ruleDevice').value.trim(),
+      state: $('#ruleState').value,
+      cooldownSec: Number($('#ruleCooldown').value || 60),
+    };
+    if (!payload.sensor || !payload.device) { toast('Sensor dan perangkat wajib diisi', true); return; }
+    try {
+      await api('/api/rules', 'POST', payload);
+      toast('Aturan ditambahkan');
+      ['#ruleName', '#ruleSensor', '#ruleField', '#ruleValue', '#ruleDevice'].forEach((s) => { $(s).value = ''; });
+      loadRules();
+    } catch (err) {
+      toast('Gagal: ' + err.message, true);
+    }
+  });
 
   // ---------------- form uji ----------------
   $('#sendTestBtn').addEventListener('click', async () => {

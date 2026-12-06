@@ -38,6 +38,16 @@ function Save-HubData {
     } catch { }
 }
 
+function Save-HubConfig {
+    param([string]$Path, $Config)
+    if (-not $Path) { return }
+    try {
+        if (Test-Path -LiteralPath $Path) { Copy-Item -LiteralPath $Path -Destination "$Path.bak" -Force -ErrorAction SilentlyContinue }
+        $json = $Config | ConvertTo-Json -Depth 20
+        [System.IO.File]::WriteAllText($Path, $json, (New-Object System.Text.UTF8Encoding($false)))
+    } catch { }
+}
+
 function Add-SensorReading {
     param([string]$Id, $Values)
     $sensors = $script:HubData.sensors

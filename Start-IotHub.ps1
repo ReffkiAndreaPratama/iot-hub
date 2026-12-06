@@ -9,6 +9,7 @@ $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 . (Join-Path $Root 'server\HttpServer.ps1')
 . (Join-Path $Root 'server\Store.ps1')
+. (Join-Path $Root 'server\Rules.ps1')
 . (Join-Path $Root 'server\Routes.ps1')
 
 $hubConfigPath = Join-Path $Root 'config\hub.json'
@@ -45,7 +46,7 @@ if (-not $NoBrowser) { Start-Process "http://localhost:$Port/" }
 try {
     Start-PhoneDeckServer -Port $Port -Handler {
         param($req, $stream)
-        Invoke-HubRoute -Request $req -Stream $stream -Root $Root -Port $Port -HubConfig $hubConfig
+        Invoke-HubRoute -Request $req -Stream $stream -Root $Root -Port $Port -HubConfig $hubConfig -HubConfigPath $hubConfigPath
     }
 } catch [System.Net.Sockets.SocketException] {
     Write-Host "Tidak bisa memakai port $Port. Coba -Port 8746." -ForegroundColor Red

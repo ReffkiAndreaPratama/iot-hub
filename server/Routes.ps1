@@ -1,4 +1,4 @@
-# Routing HTTP hub IOT
+﻿# Routing HTTP hub IOT
 
 function Get-LanIpAddress {
     try {
@@ -93,7 +93,7 @@ function Get-HubDataView {
 }
 
 function Invoke-HubRoute {
-    param($Request, $Stream, [string]$Root, [int]$Port, $HubConfig)
+    param($Request, $Stream, [string]$Root, [int]$Port, $HubConfig, [string]$HubConfigPath)
 
     $method = $Request.Method
     $path = $Request.Path
@@ -137,7 +137,24 @@ function Invoke-HubRoute {
                 return
             }
             $entry = Add-SensorReading -Id $id -Values $values
-            Send-JsonResponse -Stream $Stream -Data @{ ok = $true; id = $id; time = $entry.time }
+
+            # evaluasi aturan automasi
+            $triggered = @()
+            try {
+                $sendUrl = {
+                    param($deviceId, $on)
+                    if ($HubConfig.devices -and $HubConfig.devices.PSObject.Properties[$deviceId]) {
+                        $meta = $HubConfig.devices.$deviceId
+                        $url = ''
+                        if ($on) { $url = [string]$meta.on } else { $url = [string]$meta.off }
+                        return (Invoke-DeviceUrl -Url $url)
+                    }
+                    return @{ ok = $true; message = 'tanpa URL' }
+                }
+                $triggered = Invoke-HubRules -SensorId $id -Values $values -HubConfig $HubConfig -SendDeviceUrl $sendUrl
+            } catch { }
+
+            Send-JsonResponse -Stream $Stream -Data @{ ok = $true; id = $id; time = $entry.time; rules = @($triggered) }
             return
         }
 
@@ -179,6 +196,82 @@ function Invoke-HubRoute {
             return
         }
 
+        if ($path -eq '/api/rules') {
+            if ($method -eq 'GET') {
+                $rules = @()
+                foreach ($rule in @($HubConfig.rules)) {
+                    if (-not $rule) { continue }
+                    $state = Get-RuleState -Id ([string]$rule.id)
+                    $rules += @{
+                        id = $rule.id; name = $rule.name; enabled = ($rule.enabled -ne $false)
+                        sensor = $rule.sensor; field = $rule.field; op = $rule.op; value = $rule.value
+                        device = $rule.device; state = $rule.state; cooldownSec = $rule.cooldownSec
+                        lastFired = $(if ($state) { $state.lastFired } else { '' })
+                    }
+                }
+                Send-JsonResponse -Stream $Stream -Data @{ ok = $true; rules = $rules }
+                return
+            }
+            if ($method -eq 'POST') {
+                $payload = Get-JsonBody -Request $Request
+                if (-not $payload -or -not $payload.sensor -or -not $payload.device) {
+                    Send-JsonResponse -Stream $Stream -StatusCode 400 -Data @{ ok = $false; message = 'Isi minimal sensor dan device' }
+                    return
+                }
+                $id = [string]$payload.id
+                if (-not $id) { $id = 'rule-' + [guid]::NewGuid().ToString('N').Substring(0, 6) }
+                $rule = [pscustomobject]@{
+                    id = $id; name = [string]$payload.name
+                    enabled = $true
+                    sensor = [string]$payload.sensor
+                    field = [string]$payload.field
+                    op = [string]$payload.op
+                    value = $payload.value
+                    device = [string]$payload.device
+                    state = [string]$payload.state
+                    cooldownSec = $payload.cooldownSec
+                }
+                $existing = @($HubConfig.rules) | Where-Object { $_ -and $_.id -eq $id } | Select-Object -First 1
+                if ($existing) {
+                    $list = @($HubConfig.rules) | ForEach-Object { if ($_.id -eq $id) { $rule } else { $_ } }
+                    $HubConfig | Add-Member -NotePropertyName rules -NotePropertyValue $list -Force
+                } else {
+                    $HubConfig | Add-Member -NotePropertyName rules -NotePropertyValue @(@($HubConfig.rules) + $rule | Where-Object { $_ }) -Force
+                }
+                Save-HubConfig -Path $HubConfigPath -Config $HubConfig
+                Send-JsonResponse -Stream $Stream -Data @{ ok = $true; rule = $rule }
+                return
+            }
+            if ($method -eq 'DELETE') {
+                $id = ''
+                if ($Request.Query.ContainsKey('id')) { $id = [string]$Request.Query['id'] }
+                $HubConfig | Add-Member -NotePropertyName rules -NotePropertyValue @(@($HubConfig.rules) | Where-Object { $_ -and $_.id -ne $id }) -Force
+                Save-HubConfig -Path $HubConfigPath -Config $HubConfig
+                Send-JsonResponse -Stream $Stream -Data @{ ok = $true }
+                return
+            }
+            Send-JsonResponse -Stream $Stream -StatusCode 405 -Data @{ ok = $false; message = 'Method tidak didukung' }
+            return
+        }
+
+        if ($path -eq '/api/rules/toggle') {
+            if ($method -ne 'POST') {
+                Send-JsonResponse -Stream $Stream -StatusCode 405 -Data @{ ok = $false; message = 'Gunakan POST' }
+                return
+            }
+            $payload = Get-JsonBody -Request $Request
+            $id = [string]$payload.id
+            $enabled = [bool]$payload.enabled
+            foreach ($rule in @($HubConfig.rules)) {
+                if ($rule -and [string]$rule.id -eq $id) {
+                    $rule | Add-Member -NotePropertyName enabled -NotePropertyValue $enabled -Force
+                }
+            }
+            Save-HubConfig -Path $HubConfigPath -Config $HubConfig
+            Send-JsonResponse -Stream $Stream -Data @{ ok = $true; id = $id; enabled = $enabled }
+            return
+        }
+
         # ---------- static ----------
         if ($path -eq '/') { $path = '/index.html' }
         if ($path -match '\.\.') {
@@ -201,3 +294,4 @@ function Invoke-HubRoute {
         try { Send-JsonResponse -Stream $Stream -StatusCode 500 -Data @{ ok = $false; message = $_.Exception.Message } } catch { }
     }
 }
+

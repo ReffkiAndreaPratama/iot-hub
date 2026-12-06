@@ -33,6 +33,36 @@
       <div class="cards" id="deviceCards"></div>
     </section>
 
+    <section aria-labelledby="rulesLabel">
+      <h2 class="section-label" id="rulesLabel">Aturan Otomasi</h2>
+      <div class="cards" id="ruleCards"></div>
+
+      <details class="panel rule-form-panel">
+        <summary class="rule-form-summary">+ Tambah aturan otomasi</summary>
+        <div class="form-row rule-form">
+          <input type="text" id="ruleName" class="text-input" placeholder="Nama aturan, mis. Kipas saat panas">
+          <input type="text" id="ruleSensor" class="text-input" placeholder="sensor, mis. suhu-ruang">
+          <input type="text" id="ruleField" class="text-input" placeholder="field, mis. temp">
+          <select id="ruleOp" class="text-input">
+            <option value="&gt;">&gt; lebih besar</option>
+            <option value="&gt;=">&gt;= minimal</option>
+            <option value="&lt;">&lt; lebih kecil</option>
+            <option value="&lt;=">&lt;= maksimal</option>
+            <option value="==">== sama dengan</option>
+          </select>
+          <input type="number" id="ruleValue" class="text-input" placeholder="nilai, mis. 30">
+          <input type="text" id="ruleDevice" class="text-input" placeholder="perangkat, mis. lampu-kamar">
+          <select id="ruleState" class="text-input">
+            <option value="on">nyalakan (on)</option>
+            <option value="off">matikan (off)</option>
+          </select>
+          <input type="number" id="ruleCooldown" class="text-input" placeholder="cooldown detik" value="60">
+          <button class="btn" id="addRuleBtn">Tambah</button>
+        </div>
+        <p class="hint">Contoh: sensor <b>suhu-ruang</b> field <b>temp</b> &gt; <b>30</b> → perangkat <b>lampu-kamar</b> on.</p>
+      </details>
+    </section>
+
     <section class="panel" aria-labelledby="testLabel">
       <h2 class="section-label" id="testLabel">Kirim Data Uji (simulasi ESP32)</h2>
       <div class="form-row">

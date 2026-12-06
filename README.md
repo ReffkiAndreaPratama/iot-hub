@@ -76,3 +76,25 @@ Selama tes ditemukan dan diperbaiki beberapa bug:
 - Penyimpanan memakai `Add-Member` pada Hashtable sehingga data tidak tersimpan.
 - POST JSON dari halaman lain (Family Board) diblokir CORS preflight - ditambahkan penanganan `OPTIONS`.
 - State relay baru tersimpan setelah menunggu URL perangkat - sekarang disimpan lebih dulu.
+
+## Aturan otomasi (rules)
+
+Selain relay manual, hub bisa mengeksekusi aturan otomatis saat data sensor masuk:
+
+```json
+"rules": [
+  { "id": "kipas-panas", "name": "Kipas saat panas", "enabled": true,
+    "sensor": "suhu-ruang", "field": "temp", "op": ">", "value": 30,
+    "device": "lampu-kamar", "state": "on", "cooldownSec": 60 }
+]
+```
+
+- Operator: `>`, `>=`, `<`, `<=`, `==` - dibandingkan dengan field tertentu di bacaan sensor.
+- Cooldown mencegah aturan memicu berulang-ulang.
+- Kelola dari UI (tambah / aktif-nonaktif / hapus) atau API:
+  `GET/POST /api/rules`, `POST /api/rules/toggle`, `DELETE /api/rules?id=...`.
+- Perubahan aturan disimpan kembali ke `config/hub.json` (dengan backup `.bak`).
+
+Sudah diuji: aturan `temp > 30 -> lampu-kamar on` memicu tepat saat suhu 31,
+tidak memicu saat 29, menghormati cooldown, berhenti saat dinonaktifkan, dan
+tersimpan ke file config.

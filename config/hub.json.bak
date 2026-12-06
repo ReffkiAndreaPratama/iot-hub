@@ -1,0 +1,55 @@
+{
+    "port":  8745,
+    "devices":  {
+                    "lampu-kamar":  {
+                                        "name":  "Lampu Kamar",
+                                        "on":  "http://192.168.1.10/cm?cmnd=Power%20ON",
+                                        "off":  "http://192.168.1.10/cm?cmnd=Power%20OFF"
+                                    },
+                    "lampu-tamu":  {
+                                       "name":  "Lampu Tamu",
+                                       "on":  "http://192.168.1.11/relay/0?turn=on",
+                                       "off":  "http://192.168.1.11/relay/0?turn=off"
+                                   }
+                },
+    "sensors":  {
+                    "suhu-ruang":  {
+                                       "name":  "Suhu Ruang",
+                                       "unit":  "°C"
+                                   },
+                    "lembap-ruang":  {
+                                         "name":  "Kelembapan",
+                                         "unit":  "%"
+                                     },
+                    "tanah-tanaman":  {
+                                          "name":  "Tanah Tanaman",
+                                          "unit":  "%"
+                                      }
+                },
+    "rules":  [
+                  {
+                      "id":  "contoh-rule",
+                      "name":  "Contoh: nyalakan lampu saat suhu \u003e 30",
+                      "enabled":  false,
+                      "sensor":  "suhu-ruang",
+                      "field":  "temp",
+                      "op":  "\u003e",
+                      "value":  30,
+                      "device":  "lampu-kamar",
+                      "state":  "on",
+                      "cooldownSec":  60
+                  },
+                  {
+                      "id":  "rule-13813b",
+                      "name":  "Pompa saat tanah kering",
+                      "sensor":  "tanah-tanaman",
+                      "field":  "moisture",
+                      "op":  "\u003c",
+                      "value":  20,
+                      "device":  "lampu-tamu",
+                      "state":  "on",
+                      "cooldownSec":  60,
+                      "enabled":  false
+                  }
+              ]
+}

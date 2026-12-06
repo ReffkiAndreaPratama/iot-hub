@@ -349,6 +349,62 @@ code {
   margin: 10px 0 0;
 }
 
+/* ---------- aturan otomasi ---------- */
+.rule-card {
+  border: var(--border);
+  border-radius: var(--r-md);
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rule-card .rule-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rule-card .rule-name { font-weight: 900; font-size: 14px; }
+.rule-card .rule-cond {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-2);
+  background: var(--paper);
+  border: 1.5px solid rgba(19, 19, 19, .25);
+  border-radius: 6px;
+  padding: 5px 8px;
+  word-break: break-all;
+}
+.rule-card .rule-cond b { color: var(--ink); }
+.rule-card .rule-meta { font-family: var(--mono); font-size: 9.5px; color: var(--muted); }
+.rule-card .rule-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+.switch.small { width: 46px; height: 26px; }
+.switch.small .knob { width: 18px; height: 18px; }
+.switch.small.on .knob { transform: translateX(20px); }
+
+.mini-del {
+  border: var(--border);
+  background: var(--paper);
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 8px;
+  cursor: pointer;
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.mini-del:hover { background: var(--red); color: #fff; }
+
+.rule-form-panel { padding: var(--space-3); }
+.rule-form-summary {
+  font-weight: 900;
+  font-size: 12.5px;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.rule-form { margin-top: var(--space-3); }
+.rule-form .text-input { min-width: 120px; flex: 1; }
+
 /* ---------- toast ---------- */
 .toast {
   position: fixed;
