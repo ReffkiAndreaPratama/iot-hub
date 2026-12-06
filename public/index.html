@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3efe6">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>IOT Hub</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="led" id="connLed" aria-hidden="true"></span>
+      <span class="wordmark">IOT<span class="dim">/HUB</span></span>
+    </div>
+    <div class="topbar-meta">
+      <span class="conn-text" id="connText">menghubungkan…</span>
+      <span class="clock" id="clock">--:--</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section aria-labelledby="sensorsLabel">
+      <h2 class="section-label" id="sensorsLabel">Sensor</h2>
+      <div class="cards" id="sensorCards"></div>
+    </section>
+
+    <section aria-labelledby="devicesLabel">
+      <h2 class="section-label" id="devicesLabel">Perangkat</h2>
+      <div class="cards" id="deviceCards"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="testLabel">
+      <h2 class="section-label" id="testLabel">Kirim Data Uji (simulasi ESP32)</h2>
+      <div class="form-row">
+        <label class="sr-only" for="testSensorId">ID sensor</label>
+        <input type="text" id="testSensorId" class="text-input" placeholder="id sensor, mis. suhu-ruang" value="suhu-ruang">
+        <label class="sr-only" for="testJson">Data JSON</label>
+        <input type="text" id="testJson" class="text-input" placeholder='{"temp": 29.5, "hum": 61}'>
+        <button class="btn" id="sendTestBtn">Kirim</button>
+      </div>
+      <p class="hint">ESP32 cukup POST ke <code>/api/sensors/&lt;id&gt;</code> dengan body JSON. Contoh:
+        <code>Invoke-RestMethod http://IP-PC:8745/api/sensors/suhu-ruang -Method Post -Body '{"temp":29.5}' -ContentType application/json</code></p>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+﻿{
+    "port":  8745,
+    "devices":  {
+                    "lampu-kamar":  {
+                                        "name":  "Lampu Kamar",
+                                        "on":  "http://192.168.1.10/cm?cmnd=Power%20ON",
+                                        "off":  "http://192.168.1.10/cm?cmnd=Power%20OFF"
+                                    },
+                    "lampu-tamu":  {
+                                       "name":  "Lampu Tamu",
+                                       "on":  "http://192.168.1.11/relay/0?turn=on",
+                                       "off":  "http://192.168.1.11/relay/0?turn=off"
+                                   }
+                },
+    "sensors":  {
+                    "suhu-ruang":  {
+                                       "name":  "Suhu Ruang",
+                                       "unit":  "Â°C"
+                                   },
+                    "lembap-ruang":  {
+                                         "name":  "Kelembapan",
+                                         "unit":  "%"
+                                     },
+                    "tanah-tanaman":  {
+                                          "name":  "Tanah Tanaman",
+                                          "unit":  "%"
+                                      }
+                }
+}
