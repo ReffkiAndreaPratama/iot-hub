@@ -1,2 +1,5 @@
 # Data runtime hub (bacaan sensor tersimpan)
 data/
+
+# Backup config otomatis saat aturan diubah
+config/hub.json.bak

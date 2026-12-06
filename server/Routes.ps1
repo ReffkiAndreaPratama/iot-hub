@@ -111,7 +111,7 @@ function Invoke-HubRoute {
 
         if ($path -eq '/api/info') {
             Send-JsonResponse -Stream $Stream -Data @{
-                ip = Get-LanIpAddress; port = $Port; hostname = $env:COMPUTERNAME; version = '1.0.0'
+                ip = Get-LanIpAddress; port = $Port; hostname = $env:COMPUTERNAME; version = '1.1.0'
             }
             return
         }

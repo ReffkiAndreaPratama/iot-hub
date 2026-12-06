@@ -1,0 +1,20 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  self-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show PowerShell version
+        shell: powershell
+        run: $PSVersionTable
+
+      - name: Run end-to-end self test
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File .\Test-IotHub.ps1

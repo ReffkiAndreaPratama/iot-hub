@@ -1,0 +1,55 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Please check the FAQ in the README first.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+      placeholder: |
+        1. Sent {"temp": 30} to /api/sensors/suhu-ruang
+        2. Expected the fan relay to switch on
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Console / terminal output
+      description: Paste any error message or stack trace (it will be formatted automatically).
+      render: shell
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2
+  - type: input
+    id: powershell
+    attributes:
+      label: PowerShell version
+      description: Run `$PSVersionTable` and paste the PSVersion value.
+      placeholder: 5.1.22621.4249
+  - type: dropdown
+    id: device
+    attributes:
+      label: Where does the data come from?
+      options:
+        - ESP32 / Arduino sketch
+        - Phone browser
+        - Desktop browser
+        - PowerShell / curl
+        - Not related to a device
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I am running it on a trusted local network (not exposed to the internet)
+          required: true
+        - label: I searched existing issues for this problem
+          required: true

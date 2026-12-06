@@ -164,7 +164,7 @@ function Send-JsonResponse {
     Send-HttpResponse -Stream $Stream -StatusCode $StatusCode -ContentType 'application/json; charset=utf-8' -Body $bytes
 }
 
-function Start-PhoneDeckServer {
+function Start-HubServer {
     param([int]$Port, [scriptblock]$Handler)
     $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Any, $Port)
     $listener.Start()

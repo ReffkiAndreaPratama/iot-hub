@@ -44,7 +44,7 @@ Write-Host ''
 if (-not $NoBrowser) { Start-Process "http://localhost:$Port/" }
 
 try {
-    Start-PhoneDeckServer -Port $Port -Handler {
+    Start-HubServer -Port $Port -Handler {
         param($req, $stream)
         Invoke-HubRoute -Request $req -Stream $stream -Root $Root -Port $Port -HubConfig $hubConfig -HubConfigPath $hubConfigPath
     }
