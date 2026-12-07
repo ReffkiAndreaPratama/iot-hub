@@ -69,13 +69,11 @@ function Invoke-HubRules {
             if (($now - $last).TotalSeconds -lt $cooldown) { continue }
         }
 
-        # jangan kirim ulang jika perangkat sudah di state yang sama
+        # aturan selalu dieksekusi saat kondisi terpenuhi; cooldownSec mencegah spam
         $deviceId = [string]$rule.device
         if (-not $deviceId) { continue }
         $targetState = 'on'
         if ($rule.state) { $targetState = [string]$rule.state }
-        $entry = $script:HubData.devices[$deviceId]
-        if ($entry -and [string]$entry.state -eq $targetState) { continue }
 
         $on = ($targetState -eq 'on')
         $entry = Set-DeviceState -Id $deviceId -On $on

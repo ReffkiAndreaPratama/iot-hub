@@ -140,6 +140,7 @@ function Invoke-HubRoute {
 
             # evaluasi aturan automasi
             $triggered = @()
+            $ruleError = ''
             try {
                 $sendUrl = {
                     param($deviceId, $on)
@@ -152,9 +153,11 @@ function Invoke-HubRoute {
                     return @{ ok = $true; message = 'tanpa URL' }
                 }
                 $triggered = Invoke-HubRules -SensorId $id -Values $values -HubConfig $HubConfig -SendDeviceUrl $sendUrl
-            } catch { }
+            } catch {
+                $ruleError = $_.Exception.Message
+            }
 
-            Send-JsonResponse -Stream $Stream -Data @{ ok = $true; id = $id; time = $entry.time; rules = @($triggered) }
+            Send-JsonResponse -Stream $Stream -Data @{ ok = $true; id = $id; time = $entry.time; rules = @($triggered); ruleError = $ruleError }
             return
         }
 
